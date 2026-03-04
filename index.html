@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Mini YouTube</title>
+</head>
+<body>
+  <h1>Subir Video</h1>
+  <form id="form">
+    <input type="text" name="title" placeholder="Título" required>
+    <input type="file" name="video" required>
+    <button>Subir</button>
+  </form>
+
+  <h2>Videos</h2>
+  <div id="videos"></div>
+
+<script>
+const form = document.getElementById("form");
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  const data = new FormData(form);
+
+  await fetch("/upload", {
+    method: "POST",
+    body: data
+  });
+
+  alert("Subido");
+  location.reload();
+});
+
+async function cargarVideos() {
+  const res = await fetch("/videos");
+  const videos = await res.json();
+
+  const cont = document.getElementById("videos");
+
+  videos.forEach(v => {
+    cont.innerHTML += `
+      <h3>${v.title}</h3>
+      <video width="300" controls src="/uploads/${v.filename}"></video>
+    `;
+  });
+}
+
+cargarVideos();
+</script>
+</body>
+</html>
